@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mini SIEM - Incidents</title><style>
+:root { --paper:#eceff1; --ink:#14202b; --muted:#5d6b78; --rule:#c9d1d8; --bar:#2b4a66; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Segoe UI", system-ui, sans-serif; line-height:1.45; }
+main { max-width:1000px; margin:0 auto; padding:40px 24px 56px; }
+h1 { font-family:Bahnschrift, "Arial Narrow", sans-serif; font-weight:600;
+  font-size:28px; margin:0 0 6px; }
+.sub { color:var(--muted); margin:0; }
+.summary { display:flex; gap:26px; flex-wrap:wrap; margin:20px 0 26px;
+  font-family:Bahnschrift, "Arial Narrow", sans-serif; font-size:18px; }
+.summary b { font-weight:600; margin-right:6px; }
+.head, .row { display:grid; grid-template-columns:6px 170px 240px 64px 1fr;
+  column-gap:18px; align-items:center; }
+.head { color:var(--muted); font-size:13px; padding-bottom:8px;
+  border-bottom:2px solid var(--ink); }
+.row { padding:14px 0; border-bottom:1px solid var(--rule); }
+.edge { align-self:stretch; background:var(--c); }
+.level { font-family:Bahnschrift, "Arial Narrow", sans-serif; font-weight:600;
+  font-size:17px; color:var(--c); }
+.ip { font-variant-numeric:tabular-nums; }
+.strip { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; }
+.head .strip span { text-align:center; font-size:12px; }
+.cell { height:44px; display:flex; align-items:flex-end; justify-content:center;
+  border-bottom:1px solid var(--rule); }
+.bar { width:22px; background:var(--bar); }
+.score { font-family:Bahnschrift, "Arial Narrow", sans-serif; font-size:20px;
+  font-variant-numeric:tabular-nums; }
+.story { font-size:14px; color:var(--muted); }
+.flag { color:var(--ink); margin-top:2px; font-size:13px; }
+.foot { margin-top:22px; color:var(--muted); font-size:13px; max-width:70ch; }
+@media (max-width:760px) {
+  .head { display:none; }
+  .row { grid-template-columns:6px 1fr auto; row-gap:8px; }
+  .edge { grid-row:1 / span 3; }
+  .strip, .story { grid-column:2 / 4; }
+}
+</style></head><body><main><h1>Incidents</h1><p class="sub">8 incidents from 14 alerts. Simulated drill data, not real traffic. Levels near a cut line are soft.</p><div class="summary"><span><b>1</b>critical</span><span><b>2</b>high</span><span><b>1</b>medium</span><span><b>4</b>low</span></div><div class="head"><span></span><span>Host</span><div class="strip"><span>phishing</span><span>malware</span><span>anomaly</span><span>ids</span></div><span>Score</span><span>Alerts in order</span></div><div class="row" style="--c:#b3261e"><div class="edge"></div><div><div class="level">Critical</div><div class="ip">10.20.0.7</div></div><div class="strip"><div class="cell"><div class="bar" style="height:9px" title="phishing adds 0.18"></div></div><div class="cell"><div class="bar" style="height:27px" title="malware adds 0.54"></div></div><div class="cell"><div class="bar" style="height:20px" title="anomaly adds 0.40"></div></div><div class="cell"><div class="bar" style="height:38px" title="ids adds 0.76"></div></div></div><div class="score">1.88</div><div class="story">09:00 phishing, 09:10 malware, 09:20 anomaly, 09:25 ids</div></div><div class="row" style="--c:#c2570c"><div class="edge"></div><div><div class="level">High</div><div class="ip">10.20.0.11</div></div><div class="strip"><div class="cell"><div class="bar" style="height:9px" title="phishing adds 0.18"></div></div><div class="cell"><div class="bar" style="height:27px" title="malware adds 0.54"></div></div><div class="cell"></div><div class="cell"></div></div><div class="score">0.72</div><div class="story">09:00 malware, 09:10 phishing</div></div><div class="row" style="--c:#c2570c"><div class="edge"></div><div><div class="level">High</div><div class="ip">10.20.0.21</div></div><div class="strip"><div class="cell"><div class="bar" style="height:14px" title="phishing adds 0.28"></div></div><div class="cell"><div class="bar" style="height:16px" title="malware adds 0.33"></div></div><div class="cell"></div><div class="cell"></div></div><div class="score">0.61</div><div class="story">09:00 phishing, 09:10 malware</div></div><div class="row" style="--c:#a07a00"><div class="edge"></div><div><div class="level">Medium</div><div class="ip">10.20.0.22</div></div><div class="strip"><div class="cell"><div class="bar" style="height:8px" title="phishing adds 0.15"></div></div><div class="cell"></div><div class="cell"><div class="bar" style="height:10px" title="anomaly adds 0.20"></div></div><div class="cell"></div></div><div class="score">0.35</div><div class="story">09:00 phishing, 09:10 anomaly</div></div><div class="row" style="--c:#8a96a3"><div class="edge"></div><div><div class="level">Low</div><div class="ip">10.20.0.23</div></div><div class="strip"><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"><div class="bar" style="height:40px" title="ids adds 0.79"></div></div></div><div class="score">0.79</div><div class="story">09:00 ids<div class="flag">One detector only</div></div></div><div class="row" style="--c:#8a96a3"><div class="edge"></div><div><div class="level">Low</div><div class="ip">10.20.0.9</div></div><div class="strip"><div class="cell"></div><div class="cell"><div class="bar" style="height:27px" title="malware adds 0.54"></div></div><div class="cell"></div><div class="cell"></div></div><div class="score">0.54</div><div class="story">14:00 malware<div class="flag">One detector only</div></div></div><div class="row" style="--c:#8a96a3"><div class="edge"></div><div><div class="level">Low</div><div class="ip">10.20.0.9</div></div><div class="strip"><div class="cell"><div class="bar" style="height:9px" title="phishing adds 0.18"></div></div><div class="cell"></div><div class="cell"></div><div class="cell"></div></div><div class="score">0.18</div><div class="story">09:00 phishing<div class="flag">One detector only</div></div></div><div class="row" style="--c:#8a96a3"><div class="edge"></div><div><div class="level">Low</div><div class="ip">10.20.0.15</div></div><div class="strip"><div class="cell"><div class="bar" style="height:8px" title="phishing adds 0.17"></div></div><div class="cell"></div><div class="cell"></div><div class="cell"></div></div><div class="score">0.17</div><div class="story">09:05 phishing<div class="flag">One detector only</div></div></div><p class="foot">Each bar is what that detector adds to the score. Trust weights and level cut lines are judgment calls, not measured values.</p></main></body></html>

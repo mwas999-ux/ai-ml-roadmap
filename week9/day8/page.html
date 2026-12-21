@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini SIEM - Incidents</title>
+<style>
+:root { --paper:#eceff1; --ink:#14202b; --muted:#5d6b78; --rule:#c9d1d8; --bar:#2b4a66; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Segoe UI", system-ui, sans-serif; line-height:1.45; }
+main { max-width:1000px; margin:0 auto; padding:40px 24px 56px; }
+h1 { font-family:Bahnschrift, "Arial Narrow", sans-serif; font-weight:600; font-size:28px; margin:0 0 6px; }
+h2 { font-family:Bahnschrift, "Arial Narrow", sans-serif; font-weight:600; font-size:18px; margin:0 0 12px; }
+.sub { color:var(--muted); margin:0 0 22px; }
+
+.flow { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));
+  gap:18px 26px; margin:0 0 28px; padding:0 0 22px; border-bottom:1px solid var(--rule); }
+.flow b { display:block; font-family:Bahnschrift, "Arial Narrow", sans-serif; font-size:30px;
+  font-weight:600; font-variant-numeric:tabular-nums; }
+.flow span { display:block; color:var(--muted); font-size:13px; max-width:24ch; }
+
+.filters { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 24px; }
+.filters button { font:inherit; padding:6px 14px; border:1px solid var(--ink);
+  background:transparent; color:var(--ink); cursor:pointer; border-radius:2px; }
+.filters button[aria-pressed="true"] { background:var(--ink); color:var(--paper); }
+button:focus-visible, .row:focus-visible { outline:3px solid var(--bar); outline-offset:2px; }
+
+.head, .row { display:grid; grid-template-columns:6px 170px 240px 64px 1fr;
+  column-gap:18px; align-items:center; }
+.head { color:var(--muted); font-size:13px; padding-bottom:8px; border-bottom:2px solid var(--ink); }
+.row { padding:14px 0; border-bottom:1px solid var(--rule); cursor:pointer; }
+.row:hover { background:#e3e8ec; }
+.edge { align-self:stretch; background:var(--c); }
+.level { font-family:Bahnschrift, "Arial Narrow", sans-serif; font-weight:600; font-size:17px; color:var(--c); }
+.ip { font-variant-numeric:tabular-nums; }
+.strip { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; }
+.head .strip span { text-align:center; font-size:12px; }
+.cell { height:44px; display:flex; align-items:flex-end; justify-content:center; border-bottom:1px solid var(--rule); }
+.bar { width:22px; background:var(--bar); }
+.score { font-family:Bahnschrift, "Arial Narrow", sans-serif; font-size:20px; font-variant-numeric:tabular-nums; }
+.story { font-size:14px; color:var(--muted); }
+.flag { color:var(--ink); margin-top:2px; font-size:13px; }
+
+.detail { padding:6px 0 22px 24px; border-bottom:1px solid var(--rule); }
+.detail table { border-collapse:collapse; font-size:14px; }
+.detail th, .detail td { text-align:left; padding:6px 28px 6px 0; border-bottom:1px solid var(--rule); }
+.detail th { color:var(--muted); font-weight:400; }
+.detail p { margin:10px 0 0; color:var(--muted); font-size:13px; max-width:70ch; }
+.tl { position:relative; height:84px; margin:14px 70px 8px 70px; }
+.tl-line { position:absolute; top:6px; left:0; right:0; border-top:2px solid var(--ink); }
+.tl-pt { position:absolute; top:0; transform:translateX(-50%); display:flex;
+  flex-direction:column; align-items:center; gap:6px; white-space:nowrap; font-size:13px; }
+.dot { width:14px; height:14px; border-radius:50%; background:var(--c); }
+.tl-pt.alt .tl-l { margin-top:20px; }
+
+.tactics { margin-top:34px; }
+.trow { display:grid; grid-template-columns:230px 1fr 40px; column-gap:16px; align-items:center;
+  padding:8px 0; border-bottom:1px solid var(--rule); }
+.trow small { color:var(--muted); margin-left:8px; font-variant-numeric:tabular-nums; }
+.tbar { height:10px; background:var(--bar); }
+.tcount { font-family:Bahnschrift, "Arial Narrow", sans-serif; font-size:18px; text-align:right; }
+
+.empty { padding:28px 0; color:var(--muted); }
+.note { margin-top:10px; color:var(--muted); font-size:13px; max-width:70ch; }
+.foot { margin-top:26px; color:var(--muted); font-size:13px; max-width:70ch; }
+@media (max-width:760px) {
+  .head { display:none; }
+  .row { grid-template-columns:6px 1fr auto; row-gap:8px; }
+  .edge { grid-row:1 / span 3; }
+  .strip, .story { grid-column:2 / 4; }
+  .trow { grid-template-columns:1fr 40px; }
+  .tbar { grid-column:1 / 3; }
+  .tl { margin-left:40px; margin-right:40px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Incidents</h1>
+  <p class="sub" id="sub">Loading</p>
+  <section class="flow" id="flow" aria-label="From alerts to incidents"></section>
+  <div class="filters" id="filters" role="group" aria-label="Filter by level"></div>
+  <div class="head"><span></span><span>Host</span>
+    <div class="strip"><span>phishing</span><span>malware</span><span>anomaly</span><span>ids</span></div>
+    <span>Score</span><span>Alerts in order</span></div>
+  <div id="list"></div>
+  <section class="tactics" id="tactics"></section>
+  <p class="foot">Each bar is what that detector adds to the score. Trust weights and level cut lines are
+  judgment calls, not measured values. Select an incident to see its alerts and timeline.</p>
+</main>
+<script>
+const LEVELS = ["CRITICAL", "HIGH", "MEDIUM", "LOW"];
+const COLORS = { CRITICAL: "#b3261e", HIGH: "#c2570c", MEDIUM: "#a07a00", LOW: "#8a96a3" };
+const DETECTORS = ["phishing", "malware", "anomaly", "ids"];
+const MAX_BAR = 0.8;
+let data = null, filter = "ALL", lastText = "";
+const open = new Set();
+
+const esc = s => String(s).replace(/[&<>"']/g, c =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const cap = s => s.charAt(0) + s.slice(1).toLowerCase();
+const fmt = n => n.toLocaleString("en-US");
+const mins = t => { const p = t.split(":").map(Number); return p[0] * 60 + p[1]; };
+
+function valueText(a) {
+  return a.detector === "anomaly" ? a.value.toFixed(1) + "x its threshold"
+                                  : a.value.toFixed(2) + " confidence";
+}
+
+function timelineHtml(i) {
+  const ms = i.detail.map(a => mins(a.time));
+  const lo = Math.min(...ms), hi = Math.max(...ms);
+  const pts = i.detail.map((a, k) => {
+    const x = hi === lo ? 50 : (ms[k] - lo) / (hi - lo) * 100;
+    return `<div class="tl-pt${k % 2 ? " alt" : ""}" style="left:${x}%"><span class="dot"></span>` +
+           `<span class="tl-l">${a.time} ${esc(a.detector)}</span></div>`;
+  }).join("");
+  return `<div class="tl" aria-hidden="true"><div class="tl-line"></div>${pts}</div>`;
+}
+
+function rowHtml(i) {
+  const cells = DETECTORS.map(d => {
+    if (!(d in i.contrib)) return '<div class="cell"></div>';
+    const h = Math.max(3, Math.round(i.contrib[d] / MAX_BAR * 40));
+    return `<div class="cell"><div class="bar" style="height:${h}px" title="${d} adds ${i.contrib[d].toFixed(2)}"></div></div>`;
+  }).join("");
+  const story = i.detail.map(a => a.time + " " + a.detector).join(", ");
+  const flag = Object.keys(i.contrib).length === 1 ? '<div class="flag">One detector only</div>' : "";
+  const isOpen = open.has(i.id);
+  let html = `<div class="row" style="--c:${COLORS[i.level]}" data-id="${esc(i.id)}" role="button" tabindex="0" aria-expanded="${isOpen}">
+    <div class="edge"></div>
+    <div><div class="level">${cap(i.level)}</div><div class="ip">${esc(i.ip)}</div></div>
+    <div class="strip">${cells}</div>
+    <div class="score">${i.score.toFixed(2)}</div>
+    <div class="story">${esc(story)}${flag}</div></div>`;
+  if (isOpen) {
+    const lines = i.detail.map(a => `<tr><td>${a.time}</td><td>${esc(a.detector)}</td>
+      <td>${valueText(a)}</td><td>${a.adds.toFixed(2)}${a.counted ? "" : " (not counted)"}</td></tr>`).join("");
+    html += `<div class="detail" style="--c:${COLORS[i.level]}">${timelineHtml(i)}<table>
+      <tr><th>Time</th><th>Detector</th><th>Strength</th><th>Adds to score</th></tr>${lines}</table>
+      <p>Alerts from the same host within 30 minutes of each other are grouped into one incident.
+      Only the strongest alert per detector counts toward the score.</p></div>`;
+  }
+  return html;
+}
+
+function flowHtml(c, nIncidents) {
+  const item = (n, text) => `<div><b>${fmt(n)}</b><span>${text}</span></div>`;
+  return item(c.stored, "alerts stored by the four detectors") +
+    item(c.no_ip, "have no host address, so they cannot be grouped") +
+    item(c.simulated, "have random simulated addresses, so any match is chance") +
+    item(c.usable, "usable for correlation today") +
+    item(data.total_alerts, `drill alerts with chosen addresses, grouped into ${nIncidents} incidents`);
+}
+
+function tacticsHtml(list, nIncidents) {
+  const rows = list.map(t => `<div class="trow">
+    <div>${esc(t.tactic)}<small>${esc(t.technique)}</small></div>
+    <div><div class="tbar" style="width:${t.incidents / nIncidents * 100}%"></div></div>
+    <div class="tcount">${t.incidents}</div></div>`).join("");
+  return `<h2>Incidents by ATT&amp;CK tactic</h2>${rows}
+    <p class="note">Only phishing (T1566) and malware (T1204) are mapped here. ids and anomaly alerts
+    have no tactic mapping yet, so an incident can appear under more than one tactic or under none.</p>`;
+}
+
+function render() {
+  if (!data) return;
+  const all = data.incidents;
+  const count = l => all.filter(i => i.level === l).length;
+  document.getElementById("sub").textContent =
+    `${all.length} incidents from ${data.total_alerts} alerts. Simulated drill data, not real traffic. Updated ${data.generated}.`;
+  document.getElementById("flow").innerHTML = flowHtml(data.coverage, all.length);
+  const buttons = [["ALL", "All", all.length]].concat(LEVELS.map(l => [l, cap(l), count(l)]));
+  document.getElementById("filters").innerHTML = buttons.map(([k, label, n]) =>
+    `<button data-level="${k}" aria-pressed="${filter === k}">${label} ${n}</button>`).join("");
+  const shown = all.filter(i => filter === "ALL" || i.level === filter);
+  document.getElementById("list").innerHTML =
+    shown.length ? shown.map(rowHtml).join("") : '<div class="empty">No incidents at this level.</div>';
+  document.getElementById("tactics").innerHTML = tacticsHtml(data.tactics, all.length);
+}
+
+document.getElementById("filters").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b) { filter = b.dataset.level; render(); }
+});
+
+function toggleRow(e) {
+  const row = e.target.closest(".row");
+  if (!row) return;
+  if (e.type === "keydown") {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+  }
+  const id = row.dataset.id;
+  open.has(id) ? open.delete(id) : open.add(id);
+  render();
+  const again = document.querySelector(`.row[data-id="${CSS.escape(id)}"]`);
+  if (again && e.type === "keydown") again.focus();
+}
+document.getElementById("list").addEventListener("click", toggleRow);
+document.getElementById("list").addEventListener("keydown", toggleRow);
+
+async function load() {
+  try {
+    const r = await fetch("/api/incidents");
+    if (!r.ok) throw new Error(r.status);
+    const text = await r.text();
+    if (text !== lastText) {
+      lastText = text;
+      data = JSON.parse(text);
+      render();
+    }
+  } catch (err) {
+    document.getElementById("sub").textContent =
+      "Cannot reach the server. Check that server.py is still running.";
+  }
+}
+load();
+setInterval(load, 5000);
+</script>
+</body>
+</html>
